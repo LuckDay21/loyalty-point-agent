@@ -1,4 +1,5 @@
 const express = require('express');
+const path = require('path');
 const cors = require('cors');
 const helmet = require('helmet');
 const { rateLimit } = require('express-rate-limit');
@@ -43,6 +44,14 @@ if (process.env.NODE_ENV !== 'test') {
   app.use('/api/auth', authLimiter);
 }
 
+// Favicon & brand logo for Swagger UI and Vercel project icon
+app.get('/favicon.ico', (req, res) => {
+  res.sendFile(path.join(__dirname, 'docs', 'favicon.ico'));
+});
+app.get('/logo.svg', (req, res) => {
+  res.sendFile(path.join(__dirname, 'docs', 'logo.svg'));
+});
+
 // OpenAPI / Swagger UI docs (works both locally and on Vercel serverless)
 app.get('/api/openapi.json', (req, res) => {
   const host = req.get('host');
@@ -64,6 +73,7 @@ if (process.env.VERCEL) {
 <head>
   <meta charset="UTF-8" />
   <title>LoyaltyPoint API Docs</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
   <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css" />
 </head>
 <body style="margin:0">
