@@ -1,13 +1,17 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 
-const GlassCard = ({ children, className = '', hover = true }) => {
+const GlassCard = ({ children, className = '', hover = false, onClick }) => {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      whileHover={hover ? { scale: 1.02, translateY: -5 } : {}}
-      className={`glass-effect rounded-2xl p-6 transition-all duration-300 ${className}`}
+      transition={{ duration: 0.25 }}
+      whileHover={hover ? { y: -3 } : undefined}
+      onClick={onClick}
+      className={`glass-effect rounded-2xl p-6 transition-colors duration-200 ${
+        hover ? 'hover:border-white/20 hover:bg-white/[0.055]' : ''
+      } ${className}`}
     >
       {children}
     </motion.div>

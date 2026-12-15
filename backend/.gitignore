@@ -7,3 +7,5 @@ prisma/*.db-journal
 seed_log.txt
 dist/
 build/
+.vercel
+.env*

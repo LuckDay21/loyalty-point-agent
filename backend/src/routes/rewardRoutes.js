@@ -1,11 +1,19 @@
 const express = require('express');
-const { getAllRewards, createReward, updateReward, deleteReward } = require('../controllers/rewardController');
+const {
+  getAllRewards,
+  getRewardById,
+  createReward,
+  updateReward,
+  deleteReward,
+} = require('../controllers/rewardController');
+const { protect, optionalAuth, requireAdmin } = require('../middlewares/authMiddleware');
 
 const router = express.Router();
 
-router.get('/', getAllRewards);
-router.post('/', createReward);
-router.put('/:id', updateReward);
-router.delete('/:id', deleteReward);
+router.get('/', optionalAuth, getAllRewards);
+router.get('/:id', optionalAuth, getRewardById);
+router.post('/', protect, requireAdmin, createReward);
+router.put('/:id', protect, requireAdmin, updateReward);
+router.delete('/:id', protect, requireAdmin, deleteReward);
 
 module.exports = router;

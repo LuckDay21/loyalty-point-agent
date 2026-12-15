@@ -7,15 +7,22 @@ datasource db {
 }
 
 model User {
-  id           String        @id @default(uuid())
-  email        String        @unique
-  password     String
-  name         String
-  role         Role          @default(CUSTOMER)
-  points       Int           @default(0)
-  transactions Transaction[]
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  id             String        @id @default(uuid())
+  email          String        @unique
+  password       String
+  name           String
+  phone          String?
+  role           Role          @default(CUSTOMER)
+  tier           MemberTier    @default(BRONZE)
+  points         Int           @default(0)
+  lifetimePoints Int           @default(0)
+  isActive       Boolean       @default(true)
+  transactions   Transaction[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([role])
+  @@index([tier])
 }
 
 model Reward {
@@ -26,26 +33,47 @@ model Reward {
   type         RewardType
   stock        Int           @default(0)
   provider     String?
+  minTier      MemberTier    @default(BRONZE)
+  valueIdr     Int           @default(0)
+  isActive     Boolean       @default(true)
+  featured     Boolean       @default(false)
   transactions Transaction[]
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
+
+  @@index([type])
+  @@index([isActive])
 }
 
 model Transaction {
-  id        String          @id @default(uuid())
-  userId    String
-  user      User            @relation(fields: [userId], references: [id])
-  rewardId  String?
-  reward    Reward?         @relation(fields: [rewardId], references: [id])
-  type      TransactionType
-  amount    Int // Positive for earn, Negative for spend
-  status    String          @default("COMPLETED") // COMPLETED, PENDING, FAILED
-  createdAt DateTime        @default(now())
+  id           String            @id @default(uuid())
+  userId       String
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rewardId     String?
+  reward       Reward?           @relation(fields: [rewardId], references: [id], onDelete: SetNull)
+  type         TransactionType
+  amount       Int // Positive for EARN, Negative for SPEND
+  balanceAfter Int               @default(0)
+  status       TransactionStatus @default(COMPLETED)
+  voucherCode  String?           @unique
+  targetNumber String?
+  note         String?
+  createdAt    DateTime          @default(now())
+
+  @@index([userId, createdAt])
+  @@index([type, createdAt])
 }
 
 enum Role {
   ADMIN
   CUSTOMER
+}
+
+enum MemberTier {
+  BRONZE
+  SILVER
+  GOLD
+  PLATINUM
 }
 
 enum RewardType {
@@ -58,4 +86,10 @@ enum RewardType {
 enum TransactionType {
   EARN
   SPEND
+}
+
+enum TransactionStatus {
+  COMPLETED
+  PENDING
+  FAILED
 }
